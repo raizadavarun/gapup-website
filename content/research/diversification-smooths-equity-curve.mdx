@@ -1,0 +1,211 @@
+import Image from "next/image";
+
+export const meta = {
+  title: "Does Diversification Still Smooth the Curve When the Market Turns?",
+  excerpt:
+    "Combining 13 strategies made daily swings 60% smaller and the deepest dip 82% shallower than if they had all moved together. We tested whether that held when Nifty fell.",
+  date: "2026-10-23",
+};
+
+export function Figure({ src, width, height, alt, caption }) {
+  return (
+    <figure className="my-10">
+      <div className="border border-border overflow-hidden">
+        <Image src={src} width={width} height={height} alt={alt} className="w-full h-auto" />
+      </div>
+      <figcaption className="mt-3 text-sm text-text-muted italic">
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function DataTable({ head, rows, caption }) {
+  return (
+    <figure className="my-10">
+      <div className="overflow-x-auto border border-border">
+        <table className="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr className="border-b border-border">
+              {head.map((h) => (
+                <th key={h} className="px-4 py-3 font-mono text-xs tracking-[0.1em] uppercase text-text font-semibold align-top">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, i) => (
+              <tr key={i} className="border-b border-border last:border-b-0">
+                {row.map((cell, j) => (
+                  <td key={j} className={`px-4 py-3 align-top leading-relaxed ${j === 0 ? "text-text font-semibold" : "text-text-muted"}`}>
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figcaption className="mt-3 text-sm text-text-muted italic">
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+**In one minute:**
+
+1. Combining 13 strategies made daily swings 60% smaller than if they had all moved together.
+2. The deepest dip was **82% shallower** than if every strategy had hit its worst stretch at the same time.
+3. Five strategies gave about three quarters of the calmer swings, and most of the shallower dip.
+4. On Nifty's worst days, fewer of our strategies lost: 35%, against 42% on other days.
+5. The smoothing held in calm and nervous markets alike, at about 60% in every VIX band.
+
+## What does the research say?
+
+Markowitz showed in 1952 that combining assets which do not move together lowers risk [1]. How many is enough has been argued ever since. Evans and Archer found most of the benefit with about ten stocks [2]. Statman later put the number at 30 to 40 [3].
+
+The worry is timing. Longin and Solnik found that equity markets move together more when they fall [4]. If that held for a book of strategies, diversification would fade exactly when it is needed.
+
+These studies are about stocks. We tested it on systematic strategies, against real market conditions.
+
+## What did we test?
+
+1. **Strategies.** The backtest of the 13 strategies in our current book. This is a backtest, not live results.
+2. **Window.** 507 sessions, October 2024 to October 2026, when all 13 were in the book. We checked the full history from January 2022 as well.
+3. **Market.** Daily Nifty 50 closes and India VIX for the same days.
+4. **Benchmark.** A "moving together" book: the same strategies, as if every one had its good and bad days at the same time.
+5. **No profit shown.** Every curve has its average day removed. The charts show how much the book moves, not where it ends up.
+
+The backtest includes a portfolio-level halt rule that was optimised on this same history. Part of the smoothing shown here may come from that rule.
+
+## How much calmer is the combined book?
+
+Daily swings were **60% smaller** than in the moving-together book. On a typical day the 13 strategies barely moved together, with an average pairwise correlation of 0.07.
+
+<Figure
+  src="/research/diversification-smooths-equity-curve-fig1-calmer-book.png"
+  width={1500}
+  height={810}
+  alt="Line chart of the combined book's movement over 507 sessions, a thick line staying close to zero while thirteen thinner strategy lines swing widely around it"
+  caption="Fig. 1 — Same strategies, calmer book. Source: MoNOR backtest."
+/>
+
+## How much does the dip shrink?
+
+The deeper the loss, the more diversification helped. Against the moving-together book, where every strategy's worst stretch hits at the same time:
+
+1. **The deepest dip** was 82% shallower.
+2. **A 1-in-20 bad day** was 71% smaller.
+3. **The single worst day** was 68% smaller.
+
+<Figure
+  src="/research/diversification-smooths-equity-curve-fig2-deepest-dip.png"
+  width={1350}
+  height={720}
+  alt="Bar chart comparing the combined book with a moving-together book on deepest dip, 1-in-20 bad day and worst single day, showing reductions of 82%, 71% and 68%"
+  caption="Fig. 2 — The deepest dip is 82% shallower. Source: MoNOR backtest."
+/>
+
+## How many strategies does it take?
+
+We built books of every size from 1 to 13, picking strategies at random thousands of times.
+
+<DataTable
+  head={["Strategies combined", "Daily swings, calmer by", "Deepest dip, shallower by"]}
+  rows={[
+    ["2", "25%", "37%"],
+    ["5", "47%", "71%"],
+    ["8", "55%", "78%"],
+    ["13", "60%", "82%"],
+  ]}
+  caption="Table 1. Typical result across random combinations. Source: MoNOR backtest."
+/>
+
+Dips shrink faster than daily swings. Five strategies already cut the deepest dip by 71%, close to the 82% of the full book. Within our 13, both curves flatten after about eight.
+
+<Figure
+  src="/research/diversification-smooths-equity-curve-fig3-strategies-needed.png"
+  width={1350}
+  height={720}
+  alt="Line chart of how much smaller daily swings and the deepest dip become as the number of combined strategies rises from 1 to 13, both curves flattening after about eight"
+  caption="Fig. 3 — Dips shrink faster than daily swings as strategies are added. Source: MoNOR backtest."
+/>
+
+## Why does it work?
+
+We compared each strategy's daily result with Nifty's daily move.
+
+1. **Direction barely matters.** 9 of 13 strategies have almost no link to whether Nifty rises or falls.
+2. **Size matters more.** 9 of 13 move with the size of Nifty's move, in either direction. One leans the other way, toward quiet days.
+3. **The links are modest.** No strategy is tied tightly to the market.
+
+The book is a mix of mostly direction-neutral strategies, each reacting to the market in its own way. That is why their bad days rarely line up.
+
+<Figure
+  src="/research/diversification-smooths-equity-curve-fig4-link-to-nifty.png"
+  width={1350}
+  height={900}
+  alt="Scatter plot of each strategy's link to the direction of Nifty's move against its link to the size of the move, with most dots near zero on direction and above zero on size"
+  caption="Fig. 4 — Most strategies care how much Nifty moves, not which way. Source: MoNOR backtest, Nifty 50."
+/>
+
+## Does it hold when the market turns?
+
+We picked the market's bad days from the market itself: Nifty's worst 1 in 10 days, its best 1 in 10 days, and VIX bands from calm to nervous.
+
+1. **Nifty's worst falls.** 35% of active strategies lost, against 42% on other days. Random sets of the same number of days produce a gap that large only about 6 times in 1,000.
+2. **Nifty's best rises.** 41% lost, no real difference from other days.
+3. **Calm to nervous markets.** The book stayed 61%, 59% and 60% calmer than moving together, from calm VIX to nervous VIX.
+
+So the falling-market pattern Longin and Solnik found in equities did not show up in this book on Nifty's worst days. One likely reason is the link to the size of the move: a sharp fall is also a big move.
+
+<Figure
+  src="/research/diversification-smooths-equity-curve-fig5-market-turns.png"
+  width={1650}
+  height={720}
+  alt="Two bar charts: share of active strategies losing on Nifty's worst falls, best rises and all other days; and how much calmer the book is than moving together in calm, normal and nervous VIX"
+  caption="Fig. 5 — Fewer strategies lose on Nifty's worst days, and smoothing holds in every market mood. Source: MoNOR backtest, Nifty 50 and India VIX."
+/>
+
+## Did the full history agree?
+
+Yes. Over all 1,178 sessions since January 2022, the book was again 60% calmer than moving together, and its deepest dip 76% shallower. On Nifty's worst falls 36% of strategies lost, against 45% on other days. Across VIX bands the book stayed between 59% and 61% calmer. Fewer strategies were in the book before late 2024.
+
+## What did we learn?
+
+1. **Diversification works early.** Five strategies gave about three quarters of the smoothing.
+2. **It cuts the extremes most.** The deepest dip shrank by 82%, against 60% for daily swings.
+3. **For this book, it held when the market turned.** The strategies share a link to the size of Nifty's move rather than its direction, so falling days did not pull them down together.
+
+## What can you check in your own book?
+
+1. **Build a moving-together version of your book** and compare its swings and dips with the real one.
+2. **Map each strategy against the market:** its link to direction, and to the size of the move.
+3. **Pick bad days from the market,** not from your own book, and count how many strategies lose on them.
+
+## What can this data not tell us?
+
+1. **Live behaviour.** This is a backtest.
+2. **The halt rule's share.** It was optimised on the same history, and we could not separate it from diversification.
+3. **Other indices.** Bank Nifty and Midcap strategies were measured against Nifty's moves.
+4. **A severe crash.** A shock larger than the bad days in this window could behave differently.
+
+## References
+
+[1] Markowitz, H. (1952). Portfolio selection. *Journal of Finance*, 7(1), 77-91.
+
+[2] Evans, J. L., & Archer, S. H. (1968). Diversification and the reduction of dispersion: An empirical analysis. *Journal of Finance*, 23(5), 761-767.
+
+[3] Statman, M. (1987). How many stocks make a diversified portfolio? *Journal of Financial and Quantitative Analysis*, 22(3), 353-363.
+
+[4] Longin, F., & Solnik, B. (2001). Extreme correlation of international equity markets. *Journal of Finance*, 56(2), 649-676.
+
+## Methodology note
+
+**Source.** MoNOR backtest of 13 strategies, daily P&L, 3 January 2022 to 19 October 2026. Main window 1 October 2024 to 19 October 2026 (507 sessions). The book is the sum of the strategies and equals the source total on every day. Strategies are at backtest sizes and include an optimised portfolio-level halt rule. Market data: daily Nifty 50 close and India VIX. No rupee values, strategy names or thresholds appear in this article.
+
+**Measures.** *Daily swing*: standard deviation of daily P&L. *Moving together*: the sum of each strategy's own swing, deepest dip, 1-in-20 bad day or worst day. *Calmer*: one minus the book's swing divided by the moving-together swing. *Deepest dip*: largest fall from a peak in cumulative P&L. *1-in-20 bad day*: 5th percentile of daily P&L. *Strategies losing*: share of strategies with non-zero P&L that lost that day. *Nifty's worst falls and best rises*: the lowest and highest 10% of daily close-to-close changes. *VIX bands*: thirds of days by opening VIX (below 12.3, 12.3 to 14.8, above 14.8). *Link to the market*: correlation of a strategy's daily P&L with Nifty's daily change (direction) and with its absolute change (size), on days the strategy held a position; within plus or minus 0.1 counts as almost no link. *Random check*: 2,000 random sets of the same number of days. *Random books*: 2,000 random picks per book size. *Curves*: each series has its average day removed; the book is divided by 13.
+
+**This article is research communication. It is not an offer, solicitation or advice, and it makes no market call.**

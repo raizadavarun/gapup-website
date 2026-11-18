@@ -1,0 +1,199 @@
+import Image from "next/image";
+
+export const meta = {
+  title: "Which Ratios Should You Track for a Diversified Systematic Book?",
+  excerpt:
+    "Sharpe, Sortino, Calmar and more, explained simply: what each ratio tells you, how each one can fool you, and why you need a set of them, not one.",
+  date: "2026-11-18",
+};
+
+export function Figure({ src, width, height, alt, caption }) {
+  return (
+    <figure className="my-10">
+      <div className="border border-border overflow-hidden">
+        <Image src={src} width={width} height={height} alt={alt} className="w-full h-auto" />
+      </div>
+      <figcaption className="mt-3 text-sm text-text-muted italic">
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function DataTable({ head, rows, caption }) {
+  return (
+    <figure className="my-10">
+      <div className="overflow-x-auto border border-border">
+        <table className="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr className="border-b border-border">
+              {head.map((h) => (
+                <th key={h} className="px-4 py-3 font-mono text-xs tracking-[0.1em] uppercase text-text font-semibold align-top">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, i) => (
+              <tr key={i} className="border-b border-border last:border-b-0">
+                {row.map((cell, j) => (
+                  <td key={j} className={`px-4 py-3 align-top leading-relaxed ${j === 0 ? "text-text font-semibold" : "text-text-muted"}`}>
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figcaption className="mt-3 text-sm text-text-muted italic">
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+**Short answer: no single ratio tells the full story. Each one answers one question and misses something else. Read them together.**
+
+This article explains the common ratios one by one, shows how each can fool you, and then puts them side by side on one example.
+
+## What does each ratio tell you, and how can it fool you?
+
+### Sharpe ratio: is the result worth the swings?
+
+**What it is.** The average result divided by how much the result swings from day to day [1]. Higher is better.
+
+**How it can fool you.**
+
+1. **It can miss rare, large losses.** Imagine a book that gains ₹1 on 49 days and loses ₹40 on the 50th. If you measure it over a stretch that happens to have no loss day, the swings look tiny and the Sharpe ratio looks excellent. The risk is real, but it is not in the data yet.
+2. **It counts good surprises as risk.** A book with a few very big winning days gets a lower Sharpe ratio, even though no one minds those swings.
+
+This matters most for option selling, which earns small amounts often and loses large amounts rarely. Goetzmann and co-authors showed that common measures, the Sharpe ratio among them, can be pushed up this way without any real skill [2].
+
+### Sortino ratio: is the result worth the bad swings?
+
+**What it is.** The same idea as Sharpe, but it counts only the swings below a target you choose, often zero [3]. Good surprises no longer count against you.
+
+**How it can fool you.**
+
+1. **It depends on the target.** The same book shows a very different Sortino ratio with a target of zero than with a target of 10% a year. If the target is not stated, two Sortino ratios cannot be compared.
+2. **It still averages the bad days.** One very large loss in a long record of small ones gets diluted.
+
+### Deepest dip: how bad did it get?
+
+**What it is.** The largest fall from a high point to a low point before a new high. It is the number that tests an owner's nerve.
+
+**How it can fool you.**
+
+1. **It grows with time.** The longer a book runs, the more chances it has to hit a bad stretch. Magdon-Ismail and Atiya showed how the expected deepest dip rises with the length of the record [4]. A one-year-old book will usually show a shallower dip than the same book after five years, without anything changing.
+2. **It is one event.** It tells you the worst stretch, not how often bad stretches happen.
+
+### Calmar ratio: is the result worth the pain?
+
+**What it is.** The yearly result divided by the deepest dip. Young introduced it in 1991, measured over 36 months [5].
+
+**How it can fool you.** It inherits the dip's problem. Two identical books will show different Calmar ratios if one has a one-year record and the other a five-year record. Only compare Calmar ratios over windows of the same length.
+
+### Worst day and win rate: quick checks with blind spots
+
+**Worst day** is the largest single-day loss. It shows the tail clearly, but it is a single data point.
+
+**Win rate** is the share of days that make money. It feels reassuring, but it says nothing about size. Nine wins of ₹1 and one loss of ₹20 is a 90% win rate and a loss of ₹11.
+
+### Diversification ratio: do the parts really offset each other?
+
+**What it is.** The sum of each strategy's own swings divided by the swing of the whole book [6]. A ratio of 1 means the strategies move as one. Higher means they offset each other.
+
+**How it can fool you.** It is built from averages across all days. Strategies can look unrelated on normal days and still fall together on the market's worst days. Longin and Solnik found exactly this in equity markets: they moved together more when markets fell [7]. So also check how many of your strategies lose on the market's worst days.
+
+**Our tadka.** In our research on diversification, we compared our book with a version where every strategy moved together. Daily swings were 60% smaller, and on Nifty's worst days fewer of our strategies lost, not more ([read it here](/research/diversification-smooths-equity-curve)).
+
+### Deflated Sharpe ratio: can you trust the backtest number?
+
+**What it is.** A Sharpe ratio adjusted for how many versions of a strategy were tried before the best one was chosen [8].
+
+**How the plain Sharpe ratio fools you here.** Try 100 versions of a rule on data with no real pattern, and the best version will still show a good Sharpe ratio by luck alone. The more versions tried, the better the best one looks. The deflated Sharpe ratio corrects for that.
+
+### Backtest-to-live gap: does live match the plan?
+
+**What it is.** How far live results sit from the backtest, day by day.
+
+**Why it matters.** Every ratio above is often first calculated on a backtest. If live runs well below the backtest, the backtest ratios overstate what you will actually get.
+
+**Our tadka.** We measure this gap every day and count a miss in either direction. Live doing better than the backtest is as much a miss as doing worse ([read it here](/research/backtest-live-gap-anatomy)).
+
+## What happens when you put them side by side?
+
+We built two synthetic books with the same Sharpe ratio and the same day-to-day swings.
+
+1. **Book A** moves steadily.
+2. **Book B** makes small gains most days and takes a large loss now and then, like a typical option-selling book.
+
+<Figure
+  src="/research/ratios-diversified-book-fig1-same-sharpe.png"
+  width={1500}
+  height={780}
+  alt="Line chart of two synthetic books' cumulative results over about 750 days: a steady green line, and a navy line that climbs faster but drops sharply on a few days, both ending at about the same level"
+  caption="Fig. 1 — Same Sharpe ratio. Only the worst day tells them apart. MoNOR synthetic illustration, not real results."
+/>
+
+<DataTable
+  head={["Ratio", "Book B compared with Book A"]}
+  rows={[
+    ["Sharpe", "Same"],
+    ["Win rate", "Looks better: 62% of days positive, against 55%"],
+    ["Calmar", "Looks better: about 13% higher"],
+    ["Sortino", "Worse: about 25% lower"],
+    ["Worst single day", "About three times larger"],
+  ]}
+  caption="Table 1. MoNOR synthetic illustration, not real results."
+/>
+
+Sharpe, win rate and Calmar all say Book B is as good or better. Only Sortino and the worst day show that Book B carries rare, heavy losses. If you read just one ratio, you could pick the wrong book.
+
+## Which ratios should you read together?
+
+Each group below pairs a ratio with the one that covers its blind spot.
+
+<DataTable
+  head={["Group", "Read together", "Why they belong together"]}
+  rows={[
+    ["1. Reward and tail", "Sharpe, Sortino, worst day", "Sharpe can miss rare, large losses. Sortino and the worst day show them. This is the group that separated Book A from Book B."],
+    ["2. Hit rate and size", "Win rate, average win, average loss", "A high win rate means little if the average loss is many times the average win."],
+    ["3. Pain over time", "Deepest dip, Calmar, length of the record", "Both the dip and Calmar depend on how long the record is. Always state the window, and compare only like with like."],
+    ["4. Diversification under stress", "Diversification ratio, share of strategies losing on the market's worst days", "The ratio shows how much the parts offset on average. The bad-day count shows whether that holds when it matters."],
+    ["5. Trust", "Backtest Sharpe, number of versions tried, backtest-to-live gap", "A backtest ratio means more when few versions were tried and live stays close to the backtest."],
+  ]}
+  caption="Table 2. Ratios to read together."
+/>
+
+When ratios inside a group disagree, as Sharpe and the worst day did for Book B, that disagreement is the most useful thing they can tell you.
+
+## References
+
+[1] Sharpe, W. F. (1994). The Sharpe ratio. *Journal of Portfolio Management*, 21(1), 49-58.
+
+[2] Goetzmann, W., Ingersoll, J., Spiegel, M., & Welch, I. (2007). Portfolio performance manipulation and manipulation-proof performance measures. *Review of Financial Studies*, 20(5), 1503-1546.
+
+[3] Sortino, F. A., & Price, L. N. (1994). Performance measurement in a downside risk framework. *Journal of Investing*, 3(3), 59-64.
+
+[4] Magdon-Ismail, M., & Atiya, A. F. (2004). Maximum drawdown. *Risk*, 17(10), 99-102.
+
+[5] Young, T. W. (1991). Calmar ratio: A smoother tool. *Futures*, October 1991.
+
+[6] Choueifaty, Y., & Coignard, Y. (2008). Toward maximum diversification. *Journal of Portfolio Management*, 35(1), 40-51.
+
+[7] Longin, F., & Solnik, B. (2001). Extreme correlation of international equity markets. *Journal of Finance*, 56(2), 649-676.
+
+[8] Bailey, D. H., & López de Prado, M. (2014). The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality. *Journal of Portfolio Management*, 40(5), 94-107.
+
+## Methodology note
+
+**Illustration.** Figure 1 and Table 1 come from a synthetic simulation built by MoNOR, not from real results. Each book has 756 daily observations (about three years), drawn with a fixed seed. Book B gains on most days and takes a large loss on about 1.5% of days. Book A is drawn from a normal distribution and scaled to match Book B's day-to-day swings and Sharpe ratio exactly.
+
+**Definitions.** *Sharpe*: average daily result divided by its standard deviation, annualised. *Sortino*: average daily result divided by the downside deviation below zero, annualised. *Calmar*: annualised result divided by the deepest dip over the same window. *Deepest dip*: largest fall from a peak in cumulative result. The rupee examples in the text are simple arithmetic illustrations.
+
+**Tadka.** Figures quoted from our earlier research are as published there. This article contains no new MoNOR results, rupee values from real books, strategy names or thresholds.
+
+**This is a research article. It is not an offer, solicitation or advice, and it makes no market call.**

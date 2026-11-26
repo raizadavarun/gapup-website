@@ -1,0 +1,158 @@
+import Image from "next/image";
+
+export const meta = {
+  title: "Dravid, Sehwag or Suryavanshi? Picking a team of strategies",
+  excerpt:
+    "A friend told us to back strategies like cricketers: most money to a Dravid, less to a Sehwag, least to a Suryavanshi. We tested the idea on 13 backtested strategies.",
+  date: "2026-11-26",
+};
+
+export function Figure({ src, width, height, alt, caption }) {
+  return (
+    <figure className="my-10">
+      <div className="border border-border overflow-hidden">
+        <Image src={src} width={width} height={height} alt={alt} className="w-full h-auto" />
+      </div>
+      <figcaption className="mt-3 text-sm text-text-muted italic">
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+*Disciplined research. Systematic models. Automated execution.*
+
+Someone said this to us the other day:
+
+"Treat your strategies like cricketers. Give the most to a Rahul Dravid: stable, consistent, dependable. Less to a Virender Sehwag: dynamic, a game changer. And the least to a Vaibhav Suryavanshi: dashing, brilliant, but you never know which innings you'll get."
+
+We liked it so much that we tested it. This article explains why the idea works, where it breaks, and what our own backtest says.
+
+## Who are the three batters?
+
+**Rahul Dravid: the wall.** 164 Tests, 13,288 runs, an average of 52.31. He faced over 31,000 balls in his Test career [1]. His runs came steadily, in all conditions, over 15 years.
+
+**Virender Sehwag: the game changer.** A Test strike rate of 82.23, the best among batters with over 2,000 Test runs [2]. Two triple hundreds: 309 in Multan in 2004 and 319 in Chennai in 2008 [3]. When he got going, he won matches in a session. When he didn't, he was out early.
+
+**Vaibhav Suryavanshi: the prodigy.** At 14 years and 32 days, he hit a 35-ball hundred for Rajasthan Royals in IPL 2025, in only his third game [4]. It was the youngest century in men's T20 cricket. It was also one innings, in a very short career.
+
+Steady. Explosive. Brilliant but unproven. Every portfolio of strategies has all three.
+
+## What is the problem the analogy solves?
+
+**Same money is not the same say.**
+
+Suppose you put equal money behind all three. Sehwag swings twice as much as Dravid. Suryavanshi swings four times as much. In our simple example below, Suryavanshi alone then causes about 76% of the team's ups and downs. Dravid causes about 5%.
+
+You thought you built a balanced team. In practice, the youngest player is running it.
+
+**The friend's rule quietly fixes this.** Give Dravid about 57% of the money, Sehwag 29% and Suryavanshi 14%. Now each player causes about one third of the team's swings.
+
+<Figure
+  src="/research/dravid-sehwag-suryavanshi-fig1-same-money-different-say.png"
+  width={2000}
+  height={920}
+  alt="Two stacked bars of each player's share of the team's ups and downs. With the same money for everyone, Dravid causes 5%, Sehwag 19% and Suryavanshi 76%. With money split 57 to 29 to 14, each causes about one third"
+  caption="Fig. 1 — With the same money, the most explosive player dominates. Giving the steadier player more money evens out each player's say. Synthetic example, not strategy data."
+/>
+
+**This idea has a name in research.** It is called "equal risk contribution" or "risk parity". Each holding is sized so that it contributes the same amount of risk, not the same amount of money. Maillard, Roncalli and Teïletche (2010) showed that such portfolios sit between two common approaches in how much they swing: equal money and lowest possible swing [5].
+
+So the cricket rule is not a gut feel. It is a sound sizing principle in plain clothes.
+
+## How did we sort our own strategies?
+
+We took 13 strategies from our backtest, January 2022 to October 2026. We used two simple questions, the way a selector might.
+
+**1. How long is the record?** A batter with 150 Tests has proved more than one with 3 IPL games. We counted the days each strategy was active.
+
+**2. Do the runs come steadily, or from a few big knocks?** We measured what share of each strategy's winning-day gains came from its 10 best days.
+
+**Dravid type:** more than 600 active days, and less than 10% of gains from the 10 best days. Six strategies.
+
+**Suryavanshi type:** more than 25% of gains from the 10 best days. Three strategies.
+
+**Sehwag type:** everything in between. Four strategies.
+
+<Figure
+  src="/research/dravid-sehwag-suryavanshi-fig2-team-sheet.png"
+  width={2000}
+  height={1160}
+  alt="Scatter plot of 13 backtested strategies by days active and share of winning-day gains from the 10 best days: six Dravid-type dots with long records and gains spread out, four Sehwag-type dots in the middle, and three Suryavanshi-type dots with short records leaning on a few big days"
+  caption="Fig. 2 — Our 13 backtested strategies sorted like a team sheet. Strategy names withheld. Backtest, not live results."
+/>
+
+**One thing surprised us.** All three of our Suryavanshi types also had short records. Part of what makes a player look "flamboyant" is simply that we have seen few innings. One 35-ball hundred tells you a lot about talent and very little about the next 50 matches.
+
+## What happened when we tried different teams?
+
+We sized each strategy so that all 13 started with the same risk. Then we built three teams over the period when all 13 were active (October 2024 to October 2026):
+
+1. **Equal say:** every strategy gets the same share.
+2. **Dravid first:** 60% to Dravid types, 30% to Sehwag types, 10% to Suryavanshi types.
+3. **Suryavanshi first:** the reverse, 10% / 30% / 60%.
+
+**The deepest dip barely changed.** Against the equal team, the Dravid-first team's deepest dip was about 4% smaller. The Suryavanshi-first team's was about 11% smaller.
+
+**Why so little difference?** Because once each player is sized to the same risk, the label matters less than the partnerships. Our strategies rarely moved together. The average correlation between any two was below 0.1. The Suryavanshi types were the least tied to the Dravid types, at about 0.03.
+
+**That is the same lesson as our [diversification article](/research/diversification-smooths-equity-curve).** A team is smoother when its players fail on different days. On Nifty's 20 worst days in this period, our strategies did not lose more often than on a normal day.
+
+## Where does the analogy break?
+
+**Eleven Dravids can collapse together.** A side full of patient batters can still be bowled out on one bad pitch. Steady strategies often look steady for the same hidden reason, and can fail on the same day. Check how the steady ones behave together, not one at a time.
+
+**Even Sehwag played better at home.** Through his first 99 Tests, Sehwag averaged 57.92 at home and 44.65 away [6]. Strategies are the same. Results on the data a strategy was built on are its "home" record. New data is the away tour.
+
+**Suryavanshi may become Dravid.** A short record is not a bad record. It is an unproven one. The right response is a small role and a long look, not a permanent label.
+
+**Weights need the right ruler.** "Give Dravid more" works only if you measure how much each player swings. Without that measure, the rule is just a feeling. With it, it becomes risk balancing. Our [ratios article](/research/ratios-diversified-book) covers the measures we use.
+
+## How do we pick the team at MoNOR?
+
+**We label strategies by record and behaviour, not by excitement.** A new strategy with a few great weeks starts as a Suryavanshi, whatever it looks like.
+
+**We size by risk, then check partnerships.** The first step decides how much say each player gets. The second checks whether the players fail on the same days.
+
+**We promote slowly.** A strategy moves up the order only as its record grows, the way a young batter earns a Test cap.
+
+## What can you take from this?
+
+1. **Same money is not the same say.** The most explosive holding will dominate unless you size it down.
+2. **Size by risk, not by rupees.** The cricket rule works because it does exactly this.
+3. **A short record looks flamboyant.** Give new strategies a small role until the record is long enough to judge.
+4. **Partnerships beat personalities.** How players fail together matters more than what type each one is.
+
+## References
+
+[1] Narayanan, A. Dravid in Tests: not just a "Wall" but a monument. *ESPNcricinfo*. [https://www.espncricinfo.com/story/dravid-in-tests-not-just-a-wall-but-a-monument-620944](https://www.espncricinfo.com/story/dravid-in-tests-not-just-a-wall-but-a-monument-620944)
+
+[2] Wisden. Virender Sehwag: top ten moments in his own words. [https://www.wisden.com/cricket-features/virender-sehwag-top-ten-moments-in-his-own-words](https://www.wisden.com/cricket-features/virender-sehwag-top-ten-moments-in-his-own-words)
+
+[3] List of international cricket centuries by Virender Sehwag. *Wikipedia*. [https://en.wikipedia.org/wiki/List_of_international_cricket_centuries_by_Virender_Sehwag](https://en.wikipedia.org/wiki/List_of_international_cricket_centuries_by_Virender_Sehwag)
+
+[4] ESPNcricinfo staff (28 April 2025). Vaibhav Suryavanshi, 14, becomes youngest centurion in men's T20 cricket. *ESPNcricinfo*. [https://www.espncricinfo.com/ci/content/story/1483464.html](https://www.espncricinfo.com/ci/content/story/1483464.html)
+
+[5] Maillard, S., Roncalli, T., & Teïletche, J. (2010). The properties of equally weighted risk contribution portfolios. *The Journal of Portfolio Management*, 36(4), 60-70. [https://doi.org/10.3905/jpm.2010.36.4.060](https://doi.org/10.3905/jpm.2010.36.4.060)
+
+[6] Vaidya, N. P. Virender Sehwag to complete 100 Tests and cap an unbelievable journey. *CricketCountry*. [https://www.cricketcountry.com/articles/virender-sehwag-to-complete-100-tests-and-cap-an-unbelievable-journey-19921](https://www.cricketcountry.com/articles/virender-sehwag-to-complete-100-tests-and-cap-an-unbelievable-journey-19921)
+
+## Methodology note
+
+**Cricket references.** Player names and statistics are used only to illustrate playing styles, from public sources listed above. No association with or endorsement by any player is implied.
+
+**Figure 1.** Synthetic. Three independent players whose daily swings are in the ratio 1 : 2 : 4. "Share of ups and downs" is each player's share of the team's total variance. Weights of 57 : 29 : 14 are proportional to 1 / swing.
+
+**Strategy data.** MoNOR backtest of 13 strategies, daily results from 3 January 2022 to 19 October 2026. Backtest, not live results. Names, sizes and returns are not disclosed.
+
+**Grouping rules.** Dravid type = more than 600 active days and less than 10% of winning-day gains from the 10 best days. Suryavanshi type = more than 25% from the 10 best days. Sehwag type = the rest.
+
+**Team test.** 1 October 2024 to 19 October 2026, when all 13 strategies were active. Each strategy was scaled to the same daily swing. Group shares were split equally within each group. Each team was then scaled to the same overall daily swing before comparing deepest dips.
+
+**Correlation.** Average pairwise correlation of daily results over the same period.
+
+**Nifty worst days.** The 20 largest one-day falls in the Nifty 50 close over the same period.
+
+**Limits.** 13 strategies and about two years of overlapping history. Groupings depend on the cut-offs chosen. Results describe one backtest period and may not hold elsewhere or in live conditions.
+
+**This is a research article. It is not an offer, solicitation or advice, and it makes no market call.**
